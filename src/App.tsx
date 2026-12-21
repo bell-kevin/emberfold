@@ -1,12 +1,70 @@
-// The playable game arrives in the next change. For now the page says what is
-// coming, so the build and the checks have something to run against.
+import { Suspense, lazy, useState } from 'react';
+import { newProgress } from './game/progress.ts';
+import type { Progress } from './game/progress.ts';
+import { loadGame, loadSettings, saveGame, saveSettings } from './lib/storage.ts';
+import type { Settings } from './lib/storage.ts';
+import { setMusic, setSound, unlockAudio } from './audio/sound.ts';
+import Title from './ui/Title.tsx';
+
+// The 3D engine is only downloaded once a journey starts, so the title screen
+// shows up quickly.
+const GameScreen = lazy(() => import('./ui/GameScreen.tsx'));
+
 export default function App() {
+  const [settings, setSettings] = useState<Settings>(() => loadSettings());
+  const [saved, setSaved] = useState<Progress | null>(() => loadGame());
+  const [playing, setPlaying] = useState<Progress | null>(null);
+  const [run, setRun] = useState(0);
+
+  const changeSettings = (s: Settings) => {
+    setSettings(s);
+    saveSettings(s);
+    setSound(s.sound);
+    setMusic(s.music);
+  };
+
+  const start = (p: Progress) => {
+    unlockAudio();
+    setSound(settings.sound);
+    setMusic(settings.music);
+    setRun((n) => n + 1);
+    setPlaying(p);
+  };
+
+  if (playing) {
+    return (
+      <Suspense
+        fallback={
+          <div className="screen title-sky flex items-center justify-center text-lg font-bold" role="status">
+            Lighting the lantern...
+          </div>
+        }
+      >
+        <GameScreen
+        key={run}
+        initial={playing}
+        settings={settings}
+        onSettings={changeSettings}
+        onQuit={() => {
+          setSaved(loadGame());
+          setPlaying(null);
+        }}
+        />
+      </Suspense>
+    );
+  }
   return (
-    <main className="screen title-sky flex items-center justify-center p-6 text-center">
-      <div>
-        <h1 className="text-5xl font-extrabold">Emberfold</h1>
-        <p className="mt-2 text-lg">An original 3D action adventure is on its way.</p>
-      </div>
-    </main>
+    <Title
+      saved={saved}
+      settings={settings}
+      onSettings={changeSettings}
+      onContinue={() => saved && start(loadGame() ?? saved)}
+      onNew={() => {
+        const p = newProgress();
+        saveGame(p);
+        setSaved(p);
+        start(p);
+      }}
+    />
   );
 }
