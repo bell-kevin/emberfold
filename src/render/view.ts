@@ -7,7 +7,7 @@ import type { AreaState } from '../game/area.ts';
 import { CELL, groupDigit } from '../game/tiles.ts';
 import { eyeOpen } from '../game/bosses.ts';
 import type { Theme } from '../game/types.ts';
-import { blobShadow, bossModel, enemyModel, heroModel, keeperModel, mat, ownMat } from './models.ts';
+import { SWORD_REST, SWORD_SWING, blobShadow, bossModel, enemyModel, heroModel, keeperModel, mat, ownMat } from './models.ts';
 import type { BossModel, CreatureModel, HeroModel } from './models.ts';
 
 interface Palette {
@@ -690,6 +690,7 @@ export class View {
     m.body.rotation.x = 0;
     m.armR.rotation.set(walk * 0.5, 0, 0);
     m.sword.visible = true;
+    m.sword.rotation.x = h.action === 'swing' ? SWORD_SWING : SWORD_REST;
     if (h.action === 'swing') {
       // A wide sweep from the right side across to the left.
       const k = Math.min(1, h.actionT / 0.24);
