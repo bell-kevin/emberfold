@@ -50,6 +50,11 @@ export function blobShadow(r: number): THREE.Mesh {
   return m;
 }
 
+/** Sword angle at rest: held low in front, tip toward the ground. */
+export const SWORD_REST = 1.75;
+/** Sword angle mid-swing: straight out from the arm. */
+export const SWORD_SWING = Math.PI;
+
 export interface HeroModel {
   root: THREE.Group;
   body: THREE.Group;
@@ -106,13 +111,17 @@ export function heroModel(): HeroModel {
   };
   const armR = arm(1);
   const armL = arm(-1);
+  // The sword's grip sits at its own origin, so placing the sword at the hand
+  // keeps it in Pell's fist. The blade runs along the sword's +y.
   const sword = new THREE.Group();
-  sword.add(mesh(box(0.06, 0.9, 0.12), mat(0xdfe6ee, 0x222831), 0, -0.98, 0.05));
-  sword.add(mesh(box(0.3, 0.06, 0.08), mat(0x8a6a2a), 0, -0.52, 0.05));
-  sword.add(mesh(box(0.06, 0.18, 0.06), mat(0x5b3b22), 0, -0.42, 0.05));
-  sword.rotation.x = -Math.PI / 2;
+  sword.add(mesh(box(0.07, 0.2, 0.07), mat(0x5b3b22), 0, 0, 0));
+  sword.add(mesh(box(0.3, 0.06, 0.09), mat(0x8a6a2a), 0, 0.12, 0));
+  sword.add(mesh(box(0.06, 0.9, 0.12), mat(0xdfe6ee, 0x222831), 0, 0.6, 0));
   sword.position.set(0, -0.5, 0);
+  sword.rotation.x = SWORD_REST;
   armR.add(sword);
+  // Pitch first, then turn, so a swing sweeps the arm round in front of Pell.
+  armR.rotation.order = 'YXZ';
   return { root, body, armR, armL, legL, legR, sword, lantern, tunic };
 }
 
