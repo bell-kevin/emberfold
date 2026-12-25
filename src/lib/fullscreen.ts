@@ -1,13 +1,13 @@
-// Full screen for phones held sideways.
+// Full screen for phones.
 //
-// Turning a phone sideways asks for full screen straight away: the Fullscreen
-// standard lets a page ask while the user is rotating the device, and Chrome
-// on Android allows it from the orientation change. Where a browser refuses
-// that, the first tap after turning sideways asks again, as the finger lifts
-// (browsers only count a touch as the player's own action once it ends); that
-// tap still reaches the game. Turning the phone upright leaves full screen again. A
-// player who leaves full screen while still sideways is left alone until they
-// turn the phone upright and back.
+// On a phone, the tap that starts, continues or resumes the game goes full
+// screen, upright or sideways, and full screen stays when the phone turns.
+// Turning a phone sideways also asks: the Fullscreen standard lets a page ask
+// while the user is rotating the device. Where a browser refuses that, the
+// first tap after turning sideways asks again as the finger lifts (browsers
+// only count a touch as the player's own action once it ends), and the tap
+// still reaches the game. A player who leaves full screen is left alone until
+// they turn the phone or start playing again. The pause menu has a button.
 //
 // iPhone Safari has no full screen for pages (only for videos), so there
 // nothing happens; adding the game to the Home Screen hides Safari's bars.
@@ -18,6 +18,7 @@
 
 /** What the rules need from the browser; tests pass a stand-in. */
 export interface FullscreenEnv {
+  phone: () => boolean;
   sideways: () => boolean;
   isFull: () => boolean;
   enter: () => Promise<boolean>;
@@ -25,10 +26,12 @@ export interface FullscreenEnv {
 }
 
 export interface FullscreenController {
-  /** The phone turned (sideways or upright). */
+  /** The phone turned (sideways or upright). Full screen stays either way. */
   onTurn: () => void;
-  /** A finger touched the screen. */
+  /** A tap ended. */
   onTouch: () => void;
+  /** The tap that starts, continues or resumes the game. */
+  onStart: () => void;
   /** The browser entered or left full screen. */
   onChange: () => void;
   /** The pause menu's button. */
@@ -36,50 +39,41 @@ export interface FullscreenController {
 }
 
 export function makeController(env: FullscreenEnv): FullscreenController {
-  // Set while full screen is ours, so turning upright only leaves what we entered.
-  let automatic = false;
-  // Set when the player left full screen while sideways: don't fight them.
+  // Set when the player left full screen: don't fight them.
   let declined = false;
-  // Set while a request is on its way, so two events don't both ask.
+  // Set while a request is on its way, so two events don't both ask, and the
+  // full screen change it brings isn't taken for the player leaving.
   let asking = false;
 
   const ask = () => {
-    if (asking || declined || env.isFull() || !env.sideways()) return;
+    if (asking || declined || env.isFull() || !env.phone()) return;
     asking = true;
-    automatic = true;
-    void env.enter().then((ok) => {
+    void env.enter().then(() => {
       asking = false;
-      if (!ok && !env.isFull()) automatic = false;
     });
   };
 
   return {
     onTurn() {
-      if (env.sideways()) {
-        ask();
-      } else {
-        declined = false;
-        if (automatic && env.isFull()) void env.leave();
-        automatic = false;
-      }
+      declined = false;
+      if (env.sideways()) ask();
     },
     onTouch() {
+      if (env.sideways()) ask();
+    },
+    onStart() {
+      declined = false;
       ask();
     },
     onChange() {
-      if (!env.isFull() && automatic && !asking) {
-        automatic = false;
-        if (env.sideways()) declined = true;
-      }
+      if (!env.isFull() && !asking) declined = true;
     },
     toggle() {
       if (env.isFull()) {
-        automatic = false;
-        if (env.sideways()) declined = true;
+        declined = true;
         void env.leave();
       } else {
         declined = false;
-        automatic = false;
         void env.enter();
       }
     },
@@ -109,6 +103,11 @@ export function toggleFullscreen(): void {
   controller?.toggle();
 }
 
+/** Call from the tap that starts, continues or resumes the game. */
+export function startFullscreen(): void {
+  controller?.onStart();
+}
+
 /** Starts watching for the phone turning. Call once, when the page loads. */
 export function setupFullscreen(): void {
   const root = document.documentElement as FsEl;
@@ -125,17 +124,18 @@ export function setupFullscreen(): void {
   document.addEventListener('fullscreenchange', setHeight);
 
   if (!fullscreenSupported()) return;
-  // Phones only: a coarse pointer and a short side when held sideways.
-  const sideways = window.matchMedia('(orientation: landscape) and (max-height: 600px) and (any-pointer: coarse)');
+  // Phones only: a finger for a pointer and a short side of 600 px or less.
+  const coarse = window.matchMedia('(any-pointer: coarse)');
+  const landscape = window.matchMedia('(orientation: landscape)');
   // The orientation itself, so the rotation event doesn't wait for the
   // media query to catch up with the new size.
   const turnedSideways = () => {
     const type = screen.orientation?.type;
-    if (type) return type.startsWith('landscape') && Math.min(screen.width, screen.height) <= 600 && window.matchMedia('(any-pointer: coarse)').matches;
-    return sideways.matches;
+    return type ? type.startsWith('landscape') : landscape.matches;
   };
 
   controller = makeController({
+    phone: () => Math.min(screen.width, screen.height) <= 600 && coarse.matches,
     sideways: turnedSideways,
     isFull: isFullscreen,
     enter: async () => {
@@ -160,7 +160,7 @@ export function setupFullscreen(): void {
   // Ask during the rotation itself, from both the newer and the older event.
   screen.orientation?.addEventListener('change', () => c.onTurn());
   window.addEventListener('orientationchange', () => c.onTurn());
-  sideways.addEventListener('change', () => c.onTurn());
+  landscape.addEventListener('change', () => c.onTurn());
   // The first tap after turning sideways, if the rotation wasn't enough. It
   // listens as the finger lifts, because a browser lets a page go full screen
   // only once a touch has ended, not when it starts. Capture phase, and it
