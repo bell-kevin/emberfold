@@ -3,8 +3,9 @@
 // Turning a phone sideways asks for full screen straight away: the Fullscreen
 // standard lets a page ask while the user is rotating the device, and Chrome
 // on Android allows it from the orientation change. Where a browser refuses
-// that, the first touch after turning sideways asks again; that touch still
-// reaches the game. Turning the phone upright leaves full screen again. A
+// that, the first tap after turning sideways asks again, as the finger lifts
+// (browsers only count a touch as the player's own action once it ends); that
+// tap still reaches the game. Turning the phone upright leaves full screen again. A
 // player who leaves full screen while still sideways is left alone until they
 // turn the phone upright and back.
 //
@@ -160,18 +161,18 @@ export function setupFullscreen(): void {
   screen.orientation?.addEventListener('change', () => c.onTurn());
   window.addEventListener('orientationchange', () => c.onTurn());
   sideways.addEventListener('change', () => c.onTurn());
-  // The first touch after turning sideways, if the rotation wasn't enough.
-  // Capture phase so it runs first; it doesn't stop the touch reaching the game.
-  window.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e.pointerType === 'mouse') return;
-      // The full screen button decides for itself.
-      if (e.target instanceof Element && e.target.closest('[data-fullscreen-toggle]')) return;
-      c.onTouch();
-    },
-    true,
-  );
+  // The first tap after turning sideways, if the rotation wasn't enough. It
+  // listens as the finger lifts, because a browser lets a page go full screen
+  // only once a touch has ended, not when it starts. Capture phase, and it
+  // doesn't stop the touch reaching the game.
+  const onLift = (e: Event) => {
+    if (e instanceof PointerEvent && e.pointerType === 'mouse') return;
+    // The full screen button decides for itself.
+    if (e.target instanceof Element && e.target.closest('[data-fullscreen-toggle]')) return;
+    c.onTouch();
+  };
+  window.addEventListener('pointerup', onLift, true);
+  window.addEventListener('touchend', onLift, true);
   document.addEventListener('fullscreenchange', () => c.onChange());
   document.addEventListener('webkitfullscreenchange', () => c.onChange());
 }
