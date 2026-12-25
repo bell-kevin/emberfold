@@ -41,7 +41,7 @@ const CONTROLS: Record<Tab, [string, string][]> = {
 export default function HowTo({ onClose, startTab = 'touch' }: { onClose: () => void; startTab?: Tab }) {
   const [tab, setTab] = useState<Tab>(startTab);
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-3 safe" role="dialog" aria-modal="true" aria-label="How to play">
+    <div className="fill z-40 flex items-center justify-center bg-black/60 p-3 safe" role="dialog" aria-modal="true" aria-label="How to play">
       <div className="panel rise flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
           <h2 className="text-xl font-extrabold">How to play</h2>
@@ -112,6 +112,10 @@ export default function HowTo({ onClose, startTab = 'touch' }: { onClose: () => 
             <li>The flames at the top left are your glow. Foes sometimes drop motes of light that refill it.</li>
             <li>The lamp keeper in the village refills your glow and gives hints.</li>
             <li>The game saves by itself on this device whenever you go somewhere new, open a chest or solve a puzzle.</li>
+            <li>
+              Turn your phone sideways to play full screen, and upright to leave it. The pause menu has a full screen button too. On an iPhone, add
+              the game to your Home Screen from Safari's Share menu to play without Safari's bars.
+            </li>
           </ul>
         </div>
       </div>

@@ -15,6 +15,7 @@ import TouchControls from './TouchControls.tsx';
 import MapView from './MapView.tsx';
 import HowTo from './HowTo.tsx';
 import { FlameIcon } from './icons.tsx';
+import { fullscreenSupported, isFullscreen, toggleFullscreen } from '../lib/fullscreen.ts';
 
 interface Props {
   initial: Progress;
@@ -352,7 +353,7 @@ export default function GameScreen({ initial, settings, onSettings, onQuit }: Pr
       )}
 
       {hud?.dialog && (
-        <div className="fixed inset-0 z-20 flex items-end justify-center p-3 safe" onPointerDown={advance}>
+        <div className="fill z-20 flex items-end justify-center p-3 safe" onPointerDown={advance}>
           <div className="panel rise mb-2 w-full max-w-xl px-4 py-3 sm:mb-6" role="status">
             <p className="text-base leading-relaxed sm:text-lg">{hud.dialog}</p>
             <p className="mt-1 text-right text-sm text-[var(--muted)]">{hud.dialogMore ? 'Tap or press Attack to go on' : 'Tap or press Attack to close'}</p>
@@ -363,7 +364,7 @@ export default function GameScreen({ initial, settings, onSettings, onQuit }: Pr
       {mapOpen && <MapView game={game} onClose={() => setMapOpen(false)} />}
 
       {paused && !help && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60 p-3 safe" role="dialog" aria-modal="true" aria-label="Paused">
+        <div className="fill z-30 flex items-center justify-center bg-black/60 p-3 safe" role="dialog" aria-modal="true" aria-label="Paused">
           <div className="panel rise flex max-h-full w-full max-w-sm flex-col gap-2 overflow-y-auto p-4">
             <h2 className="text-2xl font-extrabold">Paused</h2>
             <p className="text-sm text-[var(--muted)]">
@@ -397,6 +398,18 @@ export default function GameScreen({ initial, settings, onSettings, onQuit }: Pr
             <button className="btn" aria-pressed={settings.invert} onClick={() => onSettings({ ...settings, invert: !settings.invert })}>
               Camera turn: {settings.invert ? 'reversed' : 'normal'}
             </button>
+            {fullscreenSupported() && (
+              <button
+                className="btn"
+                data-fullscreen-toggle
+                onClick={() => {
+                  toggleFullscreen();
+                  setPaused(false);
+                }}
+              >
+                {isFullscreen() ? 'Leave full screen' : 'Full screen'}
+              </button>
+            )}
             <button
               className="btn"
               onClick={() => onSettings({ ...settings, touch: settings.touch === 'auto' ? (isTouchDevice() ? 'off' : 'on') : settings.touch === 'on' ? 'off' : 'on' })}
@@ -420,7 +433,7 @@ export default function GameScreen({ initial, settings, onSettings, onQuit }: Pr
       {help && <HowTo onClose={() => setHelp(false)} startTab={showTouch ? 'touch' : 'keys'} />}
 
       {down && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-3 safe">
+        <div className="fill z-30 flex items-center justify-center bg-black/70 p-3 safe">
           <div className="panel rise w-full max-w-sm p-5 text-center">
             <h2 className="mb-2 text-2xl font-extrabold">Your light went out</h2>
             <p className="mb-4 text-[var(--muted)]">Pell wakes at the last doorway, glow refilled. Everything you found is kept.</p>
@@ -439,7 +452,7 @@ export default function GameScreen({ initial, settings, onSettings, onQuit }: Pr
       )}
 
       {ending && (
-        <div className="title-sky fixed inset-0 z-40 flex items-center justify-center overflow-y-auto p-4 safe">
+        <div className="title-sky fill z-40 flex items-center justify-center overflow-y-auto p-4 safe">
           <div className="panel rise w-full max-w-md p-6 text-center">
             <h2 className="mb-2 text-3xl font-extrabold">Emberfold shines again</h2>
             <p className="mb-3 leading-relaxed">
