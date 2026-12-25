@@ -54,7 +54,16 @@ button {
 .screen {
   position: fixed;
   inset: 0;
-  height: 100dvh;
+  /* --app-h is the height actually visible, kept up to date by lib/fullscreen.ts. */
+  height: var(--app-h, 100dvh);
+}
+
+.fill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-h, 100dvh);
 }
 
 .panel {

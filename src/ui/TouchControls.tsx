@@ -106,7 +106,7 @@ export default function TouchControls({ touchRef, equipped, toolCount, focused, 
   const press = (b: Button) => touchRef.current.pressed.add(b);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-10 safe">
+    <div className="fill pointer-events-none z-10">
       <div
         className="touch-none pointer-events-auto absolute bottom-0 left-0 top-24 w-1/2"
         onPointerDown={onMoveDown}
@@ -126,7 +126,10 @@ export default function TouchControls({ touchRef, equipped, toolCount, focused, 
             />
           </>
         ) : (
-          <div className="absolute bottom-8 left-6 rounded-full border-2 border-dashed border-white/25 p-6 text-xs text-white/50" style={{ width: 112, height: 112 }}>
+          <div
+            className="absolute bottom-8 rounded-full border-2 border-dashed border-white/25 p-6 text-xs text-white/50"
+            style={{ width: 112, height: 112, left: 'calc(24px + env(safe-area-inset-left))' }}
+          >
             <span className="flex h-full items-center justify-center text-center leading-tight">Drag to move</span>
           </div>
         )}
@@ -138,7 +141,7 @@ export default function TouchControls({ touchRef, equipped, toolCount, focused, 
         onPointerUp={onLookUp}
         onPointerCancel={onLookUp}
       />
-      <div className="absolute bottom-3 right-3" style={{ width: 200, height: 200 }}>
+      <div className="absolute" style={{ width: 200, height: 200, bottom: 12, right: 'calc(12px + env(safe-area-inset-right))' }}>
         <Round onPress={press} b="attack" size={78} label="Attack, talk or open" className="bottom-0 right-0">
           <Sword size={34} />
         </Round>

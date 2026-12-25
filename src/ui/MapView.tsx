@@ -123,7 +123,7 @@ export default function MapView({ game, onClose }: { game: Game; onClose: () => 
   }, [a, saved, sanctum, game]);
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-3 safe" role="dialog" aria-modal="true" aria-label="Map">
+    <div className="fill z-30 flex items-center justify-center bg-black/70 p-3 safe" role="dialog" aria-modal="true" aria-label="Map">
       <div className="panel rise flex max-h-full w-full max-w-3xl flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
           <h2 className="min-w-0 text-lg font-extrabold">{a.def.name}</h2>

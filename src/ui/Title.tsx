@@ -84,7 +84,7 @@ export default function Title({ saved, settings, onSettings, onContinue, onNew }
       </div>
 
       {confirm && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60 p-3" role="dialog" aria-modal="true" aria-label="Start a new journey">
+        <div className="fill z-30 flex items-center justify-center bg-black/60 p-3" role="dialog" aria-modal="true" aria-label="Start a new journey">
           <div className="panel rise w-full max-w-sm p-5 text-center">
             <h2 className="mb-2 text-xl font-extrabold">Start a new journey?</h2>
             <p className="mb-4 text-[var(--muted)]">Your saved journey on this device will be replaced.</p>
