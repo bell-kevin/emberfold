@@ -18,7 +18,7 @@ The Gloam, a creeping dusk, has swallowed the three beacons of Emberfold Valley.
 - **Three wardens**, each with a weak point that one of your tools can open up: the Bramblewarden, the Kilnback and the Gloam itself.
 - **A map** for each area, a pause menu with sound, music and camera settings, and an ending.
 
-Turn your phone sideways and the game goes full screen; turn it upright and it leaves full screen. The pause menu also has a full screen button. iPhone Safari doesn't allow full screen for web pages, so on an iPhone add the game to your Home Screen from the Share menu to play without Safari's bars.
+On a phone, the game goes full screen when you start or resume it, or when you turn the phone sideways and tap, and it stays full screen when you turn the phone. The pause menu also has a full screen button. iPhone Safari doesn't allow full screen for web pages, so on an iPhone add the game to your Home Screen from the Share menu to play without Safari's bars.
 
 Everything you see and hear is made by the game's own code from simple shapes and generated sound. It saves by itself in your browser's local storage, on this device only.
 

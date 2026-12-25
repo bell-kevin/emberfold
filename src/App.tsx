@@ -7,6 +7,7 @@ import { setMusic, setSound, unlockAudio } from './audio/sound.ts';
 import Title from './ui/Title.tsx';
 import Crash, { NoPlay } from './ui/Crash.tsx';
 import { hasWebGL2 } from './lib/webgl.ts';
+import { startFullscreen } from './lib/fullscreen.ts';
 
 // The 3D engine is only downloaded once a journey starts, so the title screen
 // shows up quickly.
@@ -31,6 +32,8 @@ export default function App() {
       setNoGL(true);
       return;
     }
+    // On a phone, starting or continuing a journey goes full screen.
+    startFullscreen();
     unlockAudio();
     setSound(settings.sound);
     setMusic(settings.music);

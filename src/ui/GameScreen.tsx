@@ -15,7 +15,7 @@ import TouchControls from './TouchControls.tsx';
 import MapView from './MapView.tsx';
 import HowTo from './HowTo.tsx';
 import { FlameIcon } from './icons.tsx';
-import { fullscreenSupported, isFullscreen, toggleFullscreen } from '../lib/fullscreen.ts';
+import { fullscreenSupported, isFullscreen, startFullscreen, toggleFullscreen } from '../lib/fullscreen.ts';
 
 interface Props {
   initial: Progress;
@@ -370,7 +370,13 @@ export default function GameScreen({ initial, settings, onSettings, onQuit }: Pr
             <p className="text-sm text-[var(--muted)]">
               {game.area.def.name}. Beacons lit: {beaconCount(game.progress)} of 3. Time played: {formatTime(game.progress.time)}.
             </p>
-            <button className="btn btn-primary" onClick={() => setPaused(false)}>
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                startFullscreen();
+                setPaused(false);
+              }}
+            >
               <Play size={18} /> Resume
             </button>
             <button className="btn" onClick={() => setHelp(true)}>
@@ -441,6 +447,7 @@ export default function GameScreen({ initial, settings, onSettings, onQuit }: Pr
               className="btn btn-primary w-full"
               autoFocus
               onClick={() => {
+                startFullscreen();
                 game.revive();
                 setDown(false);
               }}

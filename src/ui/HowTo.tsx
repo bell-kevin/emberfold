@@ -113,8 +113,9 @@ export default function HowTo({ onClose, startTab = 'touch' }: { onClose: () => 
             <li>The lamp keeper in the village refills your glow and gives hints.</li>
             <li>The game saves by itself on this device whenever you go somewhere new, open a chest or solve a puzzle.</li>
             <li>
-              Turn your phone sideways to play full screen, and upright to leave it. The pause menu has a full screen button too. On an iPhone, add
-              the game to your Home Screen from Safari's Share menu to play without Safari's bars.
+              On a phone, the game goes full screen when you start or resume it, or when you turn the phone sideways and tap, and it stays full
+              screen when you turn the phone. The pause menu has a full screen button too. On an iPhone, add the game to your Home Screen from
+              Safari's Share menu to play without Safari's bars.
             </li>
           </ul>
         </div>
